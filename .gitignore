@@ -1,0 +1,16 @@
+# Local datasets, exports, and backups
+Data_In/
+Data_In_bak*/
+Data_Out/
+
+# Local CSVs, metadata, and model weights
+dataset*.csv
+round1_changed_labels_only.csv
+seed_metadata.json*
+*.bak*
+best.pt
+
+# Python cache
+__pycache__/
+*.pyc
+.DS_Store
