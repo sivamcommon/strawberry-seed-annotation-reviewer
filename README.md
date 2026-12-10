@@ -33,6 +33,8 @@ A confusion matrix-based image reclassification inspector and label corrector ta
 .
 ├── config.py                     # Class definitions, paths, and review crop settings
 ├── main.py                       # Entry point (--reset, --refresh-preds)
+├── models/
+│   └── convnext_v2_femto_1x/     # Included ConvNeXt-V2-Femto classifier (model.pt + preprocess.json)
 ├── prepare_strawberry_data.py    # Helper to prepare Data_In/ and seed_metadata.json
 ├── requirements.txt              # Python dependencies
 ├── README.md
@@ -43,6 +45,18 @@ A confusion matrix-based image reclassification inspector and label corrector ta
     ├── image_visualization_ui.py # Seed crop viewer, thumbnail gallery, and relabeling controls
     └── source_viewer.py          # Source Strawberry Context viewer with CURRENT SEED highlight
 ```
+
+---
+
+## Included Classification Model
+
+This repository includes the trained **`ConvNeXt-V2-Femto`** 4-class strawberry seed classifier used for prediction-assisted review under `models/convnext_v2_femto_1x/`:
+
+* **`model.pt`** (`~18.5 MB`, `4.85M` parameters, `timm` `ConvNeXt-V2-Femto` checkpoint)
+* **`preprocess.json`** (`224×224` RGB bicubic resize, EXIF-corrected, ImageNet mean/std normalization)
+* **Classes:** `dry_bruise`, `flat_seed`, `good`, `wet_bruise`
+
+`config.py` automatically loads `models/convnext_v2_femto_1x/` out of the box (with fallback to `best.pt` YOLO if `ConvNeXt` weights are absent).
 
 ---
 

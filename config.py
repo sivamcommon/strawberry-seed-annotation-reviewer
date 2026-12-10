@@ -44,7 +44,8 @@ CLEANED_POOL_IMG_DIR = os.path.join(SOURCE_COCO_DIR, "images")
 ROBOFLOW_YOLO_DIR = os.path.join(REPO_ROOT, "dataset", "stw_seed_test_2_cleaned.yolov8")
 SEED_META_PATH = os.path.join(BASE_DIR, "seed_metadata.json")
 SPLITS_MANIFEST_PATH = os.path.join(REPO_ROOT, "datasets_cls", "data_out_cleaned", "splits_manifest.json")
-CONVNEXT_RUN_DIR = os.path.join(
+_LOCAL_CONVNEXT = os.path.join(BASE_DIR, "models", "convnext_v2_femto_1x")
+_REPO_CONVNEXT = os.path.join(
     REPO_ROOT,
     "2_model_pipeline",
     "results",
@@ -52,4 +53,5 @@ CONVNEXT_RUN_DIR = os.path.join(
     "1x scale",
     "stw_seed_classification_with_ConvNeXt-V2-Femto",
 )
+CONVNEXT_RUN_DIR = _LOCAL_CONVNEXT if os.path.exists(os.path.join(_LOCAL_CONVNEXT, "model.pt")) else _REPO_CONVNEXT
 REVIEW_PAD_RATIO = 0.150  # 1.0x crop size (1.30x normalized seed_bbox)
