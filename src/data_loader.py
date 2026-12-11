@@ -40,8 +40,6 @@ def load_seed_meta():
 
 def crop_seed_from_source(seed_filename, fallback_path=None, pad_ratio=REVIEW_PAD_RATIO):
     """Crop the seed dynamically from clean_pool/images/ using normalized seed_bbox."""
-    if "split" in df.columns and df["split"].notna().all():
-        return df
     meta = load_seed_meta()
     entry = meta.get(seed_filename)
     if entry:
