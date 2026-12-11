@@ -38,14 +38,21 @@ def _find_repo_root(start_dir):
 
 
 REPO_ROOT = _find_repo_root(BASE_DIR)
+_BATCH_12_11_POOL = os.path.join(REPO_ROOT, "datasets_cv", "stw_12_11_pool")
 _CLEANED_POOL = os.path.join(REPO_ROOT, "datasets_cv", "condition_a_cleaned", "clean_pool")
-SOURCE_COCO_DIR = _CLEANED_POOL if os.path.isdir(_CLEANED_POOL) else os.path.join(REPO_ROOT, "datasets_cv", "condition_a", "clean_pool")
+SOURCE_COCO_DIR = _BATCH_12_11_POOL if os.path.isdir(_BATCH_12_11_POOL) else (
+    _CLEANED_POOL if os.path.isdir(_CLEANED_POOL) else os.path.join(REPO_ROOT, "datasets_cv", "condition_a", "clean_pool")
+)
 CLEANED_POOL_IMG_DIR = os.path.join(SOURCE_COCO_DIR, "images")
-ROBOFLOW_YOLO_DIR = os.path.join(REPO_ROOT, "dataset", "stw_seed_test_2_cleaned.yolov8")
+_BATCH_12_11_YOLO = os.path.join(REPO_ROOT, "dataset", "stw_12_11.yolov8_cleaned_regions")
+ROBOFLOW_YOLO_DIR = _BATCH_12_11_YOLO if os.path.isdir(_BATCH_12_11_YOLO) else os.path.join(REPO_ROOT, "dataset", "stw_seed_test_2_cleaned.yolov8")
 SEED_META_PATH = os.path.join(BASE_DIR, "seed_metadata.json")
 SPLITS_MANIFEST_PATH = os.path.join(REPO_ROOT, "datasets_cls", "data_out_cleaned", "splits_manifest.json")
-_LOCAL_CONVNEXT = os.path.join(BASE_DIR, "models", "convnext_v2_femto_1x")
-_REPO_CONVNEXT = os.path.join(
+_LOCAL_RFDETR = os.path.join(BASE_DIR, "models", "rf_detector", "rf-detr-s_weights.pt")
+_REPO_RFDETR = os.path.join(REPO_ROOT, "models", "rf_detector", "rf-detr-s_weights.pt")
+RFDETR_WEIGHTS_PATH = _LOCAL_RFDETR if os.path.exists(_LOCAL_RFDETR) else _REPO_RFDETR
+RFDETR_CONF = 0.10
+CONVNEXT_RUN_DIR = os.path.join(
     REPO_ROOT,
     "2_model_pipeline",
     "results",
@@ -53,5 +60,4 @@ _REPO_CONVNEXT = os.path.join(
     "1x scale",
     "stw_seed_classification_with_ConvNeXt-V2-Femto",
 )
-CONVNEXT_RUN_DIR = _LOCAL_CONVNEXT if os.path.exists(os.path.join(_LOCAL_CONVNEXT, "model.pt")) else _REPO_CONVNEXT
 REVIEW_PAD_RATIO = 0.150  # 1.0x crop size (1.30x normalized seed_bbox)

@@ -3,6 +3,8 @@ numpy
 torch
 timm
 ultralytics
+rfdetr
+supervision
 pyyaml
 seaborn
 matplotlib

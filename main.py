@@ -54,7 +54,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--refresh-preds",
         action="store_true",
-        help="Re-run ConvNeXt 1.3x predictions on dataset.csv while preserving all label edits",
+        help="Re-run active model predictions (RF-DETR / ConvNeXt) on dataset.csv while preserving all label edits",
     )
     args = parser.parse_args()
 
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     else:
         reconcile_csv_paths()
         if args.refresh_preds:
-            update_predictions_with_convnext()
+            update_predictions_from_csv()
         print(f"Resuming existing {CSV_PATH} (pass --reset to rebuild from Data_In/).")
 
     show_confusion_matrix()

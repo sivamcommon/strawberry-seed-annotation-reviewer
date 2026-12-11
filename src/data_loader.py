@@ -16,6 +16,8 @@ from config import (
     Model_Path,
     REMOVED_LABEL,
     REVIEW_PAD_RATIO,
+    RFDETR_CONF,
+    RFDETR_WEIGHTS_PATH,
     SEED_META_PATH,
     SPLITS_MANIFEST_PATH,
 )
@@ -38,6 +40,8 @@ def load_seed_meta():
 
 def crop_seed_from_source(seed_filename, fallback_path=None, pad_ratio=REVIEW_PAD_RATIO):
     """Crop the seed dynamically from clean_pool/images/ using normalized seed_bbox."""
+    if "split" in df.columns and df["split"].notna().all():
+        return df
     meta = load_seed_meta()
     entry = meta.get(seed_filename)
     if entry:
@@ -75,6 +79,8 @@ def _get_val_stems():
 
 def annotate_splits(df):
     """Attach train/val/removed split labels to df without altering any label edits."""
+    if "split" in df.columns and df["split"].notna().all():
+        return df
     meta = load_seed_meta()
     val_stems = _get_val_stems()
     splits = []
@@ -168,7 +174,65 @@ def update_predictions_with_convnext(use_tta=False):
     print(f"Updated ConvNeXt-1.3x predictions ({len(active_indices)} active seeds) at {CSV_PATH}")
 
 
+def update_predictions_with_rfdetr():
+    """Refresh predicted_label using 1-stage RF-DETR-S matched to seed_bbox, preserving edits."""
+    import rfdetr
+    import supervision as sv
+
+    df = pd.read_csv(CSV_PATH)
+    if df.empty:
+        return
+    bak = CSV_PATH + ".bak_pre_rfdetr"
+    if not os.path.exists(bak):
+        shutil.copy2(CSV_PATH, bak)
+
+    meta = load_seed_meta()
+    model = rfdetr.RFDETRSmall(pretrain_weights=RFDETR_WEIGHTS_PATH, num_classes=4)
+    classes = ["dry_bruise", "flat_seed", "good", "wet_bruise"]
+    dets_by_src = {}
+    preds = []
+
+    for _, row in df.iterrows():
+        if row.get("updated_true_label") == REMOVED_LABEL:
+            preds.append(REMOVED_LABEL)
+            continue
+        fname = str(row["filename"])
+        entry = meta.get(fname)
+        if not entry:
+            preds.append(row.get("predicted_label", "No Prediction"))
+            continue
+        src_file = entry["source_file"]
+        src_path = os.path.join(CLEANED_POOL_IMG_DIR, src_file)
+        if src_file not in dets_by_src and os.path.exists(src_path):
+            d = model.predict(Image.open(src_path).convert("RGB"), threshold=RFDETR_CONF)
+            if len(d):
+                dets_by_src[src_file] = sv.Detections(
+                    xyxy=d.xyxy.astype(np.float32),
+                    confidence=d.confidence.astype(np.float32),
+                    class_id=(d.class_id.astype(int) - 1),
+                ).with_nms(threshold=0.50, class_agnostic=True)
+            else:
+                dets_by_src[src_file] = sv.Detections.empty()
+
+        d_src = dets_by_src.get(src_file, sv.Detections.empty())
+        if len(d_src) == 0:
+            preds.append("No Prediction")
+            continue
+        bx, by, bw, bh = entry["seed_bbox"]
+        gt_box = np.array([[bx, by, bx + bw, by + bh]], dtype=np.float32)
+        ious = sv.box_iou_batch(gt_box, d_src.xyxy)[0]
+        best_i = int(ious.argmax())
+        preds.append(classes[int(d_src.class_id[best_i])] if ious[best_i] >= 0.30 else "No Prediction")
+
+    df["predicted_label"] = preds
+    df.to_csv(CSV_PATH, index=False)
+    print(f"Updated RF-DETR-S (conf={RFDETR_CONF:.2f}) predictions at {CSV_PATH}")
+
+
 def update_predictions_from_csv():
+    if os.path.exists(RFDETR_WEIGHTS_PATH):
+        update_predictions_with_rfdetr()
+        return
     if os.path.exists(os.path.join(CONVNEXT_RUN_DIR, "model.pt")):
         update_predictions_with_convnext()
         return

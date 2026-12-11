@@ -13,10 +13,12 @@ SEED_COLORS = {
     "good": (80, 220, 100),
     "dry_bruise": (255, 165, 0),
     "wet_bruise": (255, 60, 90),
+    "flat_seed": (180, 130, 255),
 }
 REGION_COLORS = {
     "dry_bruise_region": (255, 215, 0),
     "wet_bruise_region": (0, 210, 255),
+    "flat_region": (200, 140, 255),
 }
 
 
@@ -67,14 +69,18 @@ def _load_region_boxes_for_stem(stem, img_w, img_h):
             if not parts:
                 continue
             cname = names[int(parts[0])]
-            if not cname.endswith("_region"):
+            if cname.endswith("_region"):
+                rlabel = cname
+            elif cname in ("dry_bruise", "wet_bruise", "flat"):
+                rlabel = f"{cname}_region"
+            else:
                 continue
             cx, cy, w, h = [float(v) for v in parts[1:5]]
             x1 = (cx - w / 2.0) * img_w
             y1 = (cy - h / 2.0) * img_h
             x2 = (cx + w / 2.0) * img_w
             y2 = (cy + h / 2.0) * img_h
-            regions.append((cname, [x1, y1, x2, y2]))
+            regions.append((rlabel, [x1, y1, x2, y2]))
         break
     return regions
 

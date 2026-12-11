@@ -123,15 +123,18 @@ def show_confusion_matrix():
         df = annotate_splits(df)
 
     root = tk.Tk()
-    root.title("Strawberry Seed Confusion Matrix Inspector (ConvNeXt 1.0x)")
+    root.title("Strawberry Seed Confusion Matrix Inspector (RF-DETR-S 10%)")
 
     main_frame = ttk.Frame(root)
     main_frame.pack(padx=20, pady=20)
 
+    active_splits = set(df.loc[df["updated_true_label"] != REMOVED_LABEL, "split"].dropna().astype(str).unique())
+    has_train_val = {"val", "train"}.issubset(active_splits)
+
     filter_frame = ttk.Frame(main_frame)
     filter_frame.grid(row=0, column=1, pady=(0, 12))
     ttk.Label(filter_frame, text="Split Filter:", font=("Arial", 10, "bold")).pack(side="left", padx=(0, 8))
-    split_var = tk.StringVar(value="val")
+    split_var = tk.StringVar(value="val" if has_train_val else "all")
 
     cm_container = ttk.Frame(main_frame)
     cm_container.grid(row=2, column=1)
@@ -163,7 +166,7 @@ def show_confusion_matrix():
         true_labels = list(conf_matrix.columns)
         predicted_labels = list(conf_matrix.index)
 
-        y_lbl = tk.Label(cm_container, text="Predicted\n(ConvNeXt 1.0x)", font=("Arial", 11, "bold"), anchor="center")
+        y_lbl = tk.Label(cm_container, text="Predicted\n(RF-DETR-S 10%)", font=("Arial", 11, "bold"), anchor="center")
         y_lbl.grid(row=2, column=0, rowspan=len(predicted_labels), padx=(0, 10))
 
         tk.Label(cm_container, text=f"Updated True Labels [{sel_split.upper()} | n={len(active_df)}]", font=("Arial", 12, "bold")).grid(
@@ -205,7 +208,11 @@ def show_confusion_matrix():
         refresh_changed_count()
         render_matrix()
 
-    for sp_val, sp_lbl in [("val", "Validation (337)"), ("train", "Train (1,417)"), ("all", "All Active")]:
+    if has_train_val:
+        split_opts = [("val", "Validation"), ("train", "Train"), ("all", "All Active")]
+    else:
+        split_opts = [("all", f"All Active ({int((df['updated_true_label'] != REMOVED_LABEL).sum())})")]
+    for sp_val, sp_lbl in split_opts:
         ttk.Radiobutton(filter_frame, text=sp_lbl, value=sp_val, variable=split_var, command=render_matrix).pack(
             side="left", padx=6
         )
