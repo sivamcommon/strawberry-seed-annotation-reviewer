@@ -6,6 +6,13 @@ A confusion matrix-based image reclassification inspector and label corrector ta
 
 ---
 
+## Branches
+
+* **`main` (this branch):** Uses the 2-stage **`ConvNeXt-V2-Femto`** 4-class crop classifier (included under `models/convnext_v2_femto_1x/`).
+* **`rfdetr-reviewer`:** Uses **1-stage `RF-DETR-S` (`conf = 10%`, class-agnostic NMS `IoU = 0.50`)** to detect seeds directly on new region-annotated batches (`prepare_rfdetr_review_batch.py`) and pre-fill predictions in the reviewer.
+
+---
+
 ## Key Modifications & Features
 
 * **Interactive Confusion Matrix Triage (`src/confusion_matrix_ui.py`):**
